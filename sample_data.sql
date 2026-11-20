@@ -1,5 +1,6 @@
 USE coffee_shop;
 
+-- 20 rows
 INSERT INTO Category (category_id, category_name) VALUES
     (1, 'Espresso'),
     (2, 'Brewed Coffee'),
@@ -22,6 +23,7 @@ INSERT INTO Category (category_id, category_name) VALUES
     (19, 'Coffee Beans'),
     (20, 'Syrups and Add-ons');
 
+-- 30 rows
 INSERT INTO Customer (customer_id, first_name, last_name) VALUES
     (1, 'Emma', 'Smith'),
     (2, 'Liam', 'Johnson'),
@@ -54,6 +56,7 @@ INSERT INTO Customer (customer_id, first_name, last_name) VALUES
     (29, 'Lily', 'Robinson'),
     (30, 'Owen', 'Walker');
 
+-- 45 rows (everyone has at least one number, some have 2 or 3)
 INSERT INTO CustomerPhone (customer_id, phone_number) VALUES
     (1, '555-535-0100'),
     (2, '555-245-0200'),
@@ -101,6 +104,7 @@ INSERT INTO CustomerPhone (customer_id, phone_number) VALUES
     (30, '555-310-3007'),
     (30, '555-826-3014');
 
+-- 20 rows
 INSERT INTO Employee (employee_id, first_name, last_name, job_position) VALUES
     (1, 'Nora', 'Young', 'Barista'),
     (2, 'Wyatt', 'Allen', 'Barista'),
@@ -123,6 +127,7 @@ INSERT INTO Employee (employee_id, first_name, last_name, job_position) VALUES
     (19, 'Rosa', 'Roberts', 'Baker'),
     (20, 'Tony', 'Chen', 'Cashier');
 
+-- 40 rows (2 per category)
 INSERT INTO Product (product_id, product_name, description, current_price, category_id) VALUES
     (1, 'Single Espresso', 'One shot of house espresso', 2.50, 1),
     (2, 'Double Espresso', 'Two shots of house espresso', 3.25, 1),
@@ -165,6 +170,7 @@ INSERT INTO Product (product_id, product_name, description, current_price, categ
     (39, 'Extra Shot', 'Add an espresso shot', 0.90, 20),
     (40, 'Oat Milk Upgrade', 'Swap in oat milk', 0.75, 20);
 
+-- 45 rows
 INSERT INTO Orders (order_id, order_datetime, order_status, customer_id, employee_id) VALUES
     (1, '2026-09-08 10:10:00', 'Completed', 19, 6),
     (2, '2026-10-28 07:25:00', 'Completed', 20, 9),
@@ -212,6 +218,7 @@ INSERT INTO Orders (order_id, order_datetime, order_status, customer_id, employe
     (44, '2026-09-17 17:10:00', 'Completed', 17, 15),
     (45, '2026-10-24 11:25:00', 'Completed', 26, 10);
 
+-- 115 rows (every order has 1 to 4 items)
 INSERT INTO OrderItem (order_id, product_id, quantity, unit_price) VALUES
     (1, 33, 2, 3.00),
     (1, 21, 1, 3.25),
