@@ -25,6 +25,7 @@ CREATE TABLE CustomerPhone (
     phone_number VARCHAR(20) NOT NULL,
     PRIMARY KEY (customer_id, phone_number),
     FOREIGN KEY (customer_id) REFERENCES Customer(customer_id)
+                ON DELETE CASCADE    -- if a customer is deleted, their phone numbers should probably be deleted too
 );
 
 CREATE TABLE Product (
@@ -34,6 +35,7 @@ CREATE TABLE Product (
     description   VARCHAR(250),
     current_price DECIMAL(6,2) NOT NULL CHECK (current_price >= 0),
     FOREIGN KEY (category_id) REFERENCES Category(category_id)
+                ON DELETE RESTRICT -- a product must always keep a category
 );
 
 CREATE TABLE Orders (
@@ -42,8 +44,10 @@ CREATE TABLE Orders (
     employee_id    INT NOT NULL,
     order_datetime DATETIME NOT NULL,
     order_status   VARCHAR(20) NOT NULL,
-    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id),
+    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id)
+                ON DELETE RESTRICT, -- past orders must be kept (interview Q8)
     FOREIGN KEY (employee_id) REFERENCES Employee(employee_id)
+                ON DELETE RESTRICT  -- every order needs an employee, so it cannot become NULL
 );
 
 CREATE TABLE OrderItem (
@@ -52,6 +56,8 @@ CREATE TABLE OrderItem (
     quantity   INT NOT NULL CHECK (quantity > 0),
     unit_price DECIMAL(6,2) NOT NULL CHECK (unit_price >= 0),
     PRIMARY KEY (order_id, product_id),
-    FOREIGN KEY (order_id) REFERENCES Orders(order_id),
+    FOREIGN KEY (order_id) REFERENCES Orders(order_id)
+                ON DELETE CASCADE, -- line items only exist as part of their order
     FOREIGN KEY (product_id) REFERENCES Product(product_id)
+                ON DELETE RESTRICT -- do not delete a product that appears in past sales
 );
