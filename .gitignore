@@ -13,3 +13,6 @@ venv/
 
 # macOS
 .DS_Storecs480_coffee_shop/
+
+.DS_Store
+cs480_coffee_shop/
