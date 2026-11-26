@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Daily Grind</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">☕</span>
+      <div>
+        <div class="brand-name">The Daily Grind</div>
+        <div class="brand-sub">Coffee shop manager</div>
+      </div>
+    </div>
+    <nav id="nav">
+      <a href="#/dashboard" data-route="dashboard">Dashboard</a>
+      <a href="#/new-order" data-route="new-order">New order</a>
+      <a href="#/orders" data-route="orders">Orders</a>
+      <a href="#/customers" data-route="customers">Customers</a>
+      <a href="#/menu" data-route="menu">Menu</a>
+      <a href="#/employees" data-route="employees">Employees</a>
+      <a href="#/reports" data-route="reports">Reports</a>
+    </nav>
+  </aside>
+
+  <main id="view" tabindex="-1"></main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="tooltip" role="tooltip"></div>
+
+  <dialog id="modal">
+    <header>
+      <h2 id="modal-title"></h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+    </header>
+    <div id="modal-body"></div>
+    <footer id="modal-footer"></footer>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>

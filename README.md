@@ -12,6 +12,7 @@ A MySQL database project for a coffee shop. It defines the shop's customers, emp
 - `db/schema.sql` — creates the database and its tables, primary keys, foreign keys, and checks.
 - `db/sample_data.sql` — inserts sample rows for the tables.
 - `db/queries.sql` — runs example reports and demonstrates a view and transactions.
+- `app/` — web front end (Flask backend plus HTML, CSS, and JavaScript); see [Run the web app](#run-the-web-app).
 - `diagrams/` — database design diagrams.
 - `schema.pdf` — database schema reference.
 
@@ -52,6 +53,31 @@ Run these scripts in order from the repository root.
    ```
 
 If you opened the MySQL client from a different directory, use the full path to each `.sql` file in the `SOURCE` commands.
+
+## Run the web app
+
+The `app/` folder has a web front end for the database: a dashboard, a screen for taking new orders, and pages for orders, customers, the menu, employees, and the reports from `db/queries.sql`. It needs Python 3.10 or later and the `coffee_shop` database loaded as described above.
+
+1. From the repository root, create a virtual environment and install the dependencies:
+
+   ```powershell
+   python -m venv app/venv
+   app\venv\Scripts\activate
+   pip install -r app/requirements.txt
+   ```
+
+   On macOS or Linux, activate it with `source app/venv/bin/activate` instead.
+
+2. Copy `app/.env.example` to `app/.env` and set `DB_PASSWORD` to your MySQL password. `app/.env` is git-ignored, so your password is not committed.
+3. Start the server:
+
+   ```sh
+   python app/app.py
+   ```
+
+4. Open <http://127.0.0.1:5000> in a browser. Stop the server with **Ctrl+C**.
+
+The app changes real data: placing, editing, or deleting orders, customers, and products writes to `coffee_shop`. To start over, reload `db/schema.sql` and `db/sample_data.sql`.
 
 ## Important notes
 
