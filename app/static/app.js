@@ -29,7 +29,13 @@ async function api(path, options = {}) {
     throw new Error("Cannot reach the app server. Is `python app/app.py` still running?");
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  if (!res.ok) {
+    // db_error is MySQL's own error text, e.g. "1452 (23000): Cannot add or update a child row ..."
+    const err = new Error(data.db_error ? `${data.error} MySQL said: ${data.db_error}` : data.error || `Request failed (${res.status})`);
+    err.hint = data.error;
+    err.dbError = data.db_error;
+    throw err;
+  }
   return data;
 }
 
@@ -167,14 +173,17 @@ async function renderNewOrder() {
       </div>
       <div class="card cart">
         <h2>Order</h2>
-        <div class="field"><label for="pos-customer">Customer</label>
-          <select id="pos-customer"><option value="">Choose a customer…</option>
-            ${customers.map((c) => `<option value="${c.customer_id}">${esc(fullName(c))} (#${c.customer_id})</option>`).join("")}
-          </select></div>
+        <div class="field"><label for="pos-customer">Customer ID</label>
+          <input id="pos-customer" type="number" min="1" list="customer-list" placeholder="Type an ID or pick a name">
+          <datalist id="customer-list">
+            ${customers.map((c) => `<option value="${c.customer_id}">${esc(fullName(c))}</option>`).join("")}
+          </datalist>
+          <span class="muted" id="pos-customer-name"></span></div>
         <div class="field"><label for="pos-employee">Taken by</label>
           <select id="pos-employee"><option value="">Choose an employee…</option>${employeeOptions()}</select></div>
         <div id="cart-lines"></div>
         <div class="cart-total"><span>Total</span><span id="cart-total">$0.00</span></div>
+        <div id="order-error"></div>
         <button class="btn primary" id="place-order" style="width:100%">Place order</button>
       </div>
     </div>`;
@@ -192,6 +201,12 @@ async function renderNewOrder() {
     drawMenu();
   });
   document.getElementById("menu-search").addEventListener("input", drawMenu);
+  // Show the matching name as a convenience only. An unknown ID is still sent,
+  // so the database's foreign key check is what rejects it.
+  document.getElementById("pos-customer").addEventListener("input", (e) => {
+    const c = customers.find((x) => x.customer_id === Number(e.target.value));
+    document.getElementById("pos-customer-name").textContent = e.target.value ? (c ? fullName(c) : "No customer with this ID") : "";
+  });
 
   function drawMenu() {
     const q = document.getElementById("menu-search").value.toLowerCase();
@@ -248,7 +263,9 @@ async function renderNewOrder() {
   document.getElementById("place-order").addEventListener("click", async (e) => {
     const customer_id = document.getElementById("pos-customer").value;
     const employee_id = document.getElementById("pos-employee").value;
-    if (!customer_id) return toast("Choose a customer first.", true);
+    const errorBox = document.getElementById("order-error");
+    errorBox.innerHTML = "";
+    if (!customer_id) return toast("Enter a customer ID first.", true);
     if (!employee_id) return toast("Choose who is taking the order.", true);
     if (!cart.size) return toast("Add at least one item.", true);
     e.target.disabled = true;
@@ -261,7 +278,10 @@ async function renderNewOrder() {
       cart.clear();
       drawCart();
     } catch (err) {
-      toast(err.message, true);
+      // Keep the database's error on screen instead of crashing or hiding it.
+      errorBox.innerHTML = `<div class="error-box" style="margin-bottom:12px">
+        <strong>${esc(err.hint || "The order was not saved.")}</strong>
+        ${err.dbError ? `<div style="margin-top:6px"><code>${esc(err.dbError)}</code></div>` : ""}</div>`;
     } finally {
       e.target.disabled = false;
     }

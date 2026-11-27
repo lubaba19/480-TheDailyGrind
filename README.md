@@ -12,7 +12,7 @@ A MySQL database project for a coffee shop. It defines the shop's customers, emp
 - `db/schema.sql` — creates the database and its tables, primary keys, foreign keys, and checks.
 - `db/sample_data.sql` — inserts sample rows for the tables.
 - `db/queries.sql` — runs example reports and demonstrates a view and transactions.
-- `app/` — web front end (Flask backend plus HTML, CSS, and JavaScript); see [Run the web app](#run-the-web-app).
+- `app/` — web front end: `app.py` (Flask server and all SQL), `db.py` (connection helper), `static/` (HTML, CSS, JavaScript), `requirements.txt`, and `.env.example`. See [Run the web app](#run-the-web-app).
 - `diagrams/` — database design diagrams.
 - `schema.pdf` — database schema reference.
 
@@ -56,28 +56,95 @@ If you opened the MySQL client from a different directory, use the full path to 
 
 ## Run the web app
 
-The `app/` folder has a web front end for the database: a dashboard, a screen for taking new orders, and pages for orders, customers, the menu, employees, and the reports from `db/queries.sql`. It needs Python 3.10 or later and the `coffee_shop` database loaded as described above.
+The `app/` folder is a web front end for the database, built with Flask and mysql-connector-python. It needs:
 
-1. From the repository root, create a virtual environment and install the dependencies:
+- Python 3.10 or later (`python --version`)
+- MySQL 8.0 running, with the `mysql` client on your `PATH`
+- Git
 
-   ```powershell
-   python -m venv app/venv
-   app\venv\Scripts\activate
-   pip install -r app/requirements.txt
-   ```
+Every command below is run from the repository root, in PowerShell on Windows or a terminal on macOS/Linux. Where the two differ, both are shown.
 
-   On macOS or Linux, activate it with `source app/venv/bin/activate` instead.
+### 1. Get the code
 
-2. Copy `app/.env.example` to `app/.env` and set `DB_PASSWORD` to your MySQL password. `app/.env` is git-ignored, so your password is not committed.
-3. Start the server:
+```sh
+git clone https://github.com/lubaba19/480-TheDailyGrind.git
+cd 480-TheDailyGrind
+```
 
-   ```sh
-   python app/app.py
-   ```
+### 2. Load the database
 
-4. Open <http://127.0.0.1:5000> in a browser. Stop the server with **Ctrl+C**.
+This creates `coffee_shop` and fills it with the sample data. It deletes any existing `coffee_shop` database. Enter your MySQL password when prompted.
 
-The app changes real data: placing, editing, or deleting orders, customers, and products writes to `coffee_shop`. To start over, reload `db/schema.sql` and `db/sample_data.sql`.
+```sh
+mysql -u root -p -e "SOURCE db/schema.sql; SOURCE db/sample_data.sql;"
+```
+
+### 3. Install the dependencies
+
+Windows (PowerShell):
+
+```powershell
+python -m venv app\venv
+app\venv\Scripts\python -m pip install -r app\requirements.txt
+```
+
+macOS / Linux:
+
+```sh
+python3 -m venv app/venv
+app/venv/bin/python -m pip install -r app/requirements.txt
+```
+
+These commands call the virtual environment's Python directly, so you do not need to activate it.
+
+### 4. Configure the database connection
+
+Copy the example settings file:
+
+Windows (PowerShell):
+
+```powershell
+Copy-Item app\.env.example app\.env
+```
+
+macOS / Linux:
+
+```sh
+cp app/.env.example app/.env
+```
+
+Open `app/.env` in an editor and put your MySQL password after `DB_PASSWORD=`. Change `DB_USER`, `DB_HOST`, or `DB_PORT` too if yours differ from the defaults (`root`, `127.0.0.1`, `3306`). `app/.env` is git-ignored, so your password is never committed. Do not put it in `app/.env.example`, which is committed.
+
+### 5. Run the app
+
+Windows (PowerShell):
+
+```powershell
+app\venv\Scripts\python app\app.py
+```
+
+macOS / Linux:
+
+```sh
+app/venv/bin/python app/app.py
+```
+
+Open <http://127.0.0.1:5000> in a browser. Stop the server with **Ctrl+C** in the terminal.
+
+If a page shows "MySQL refused the login", the password in `app/.env` is wrong. If it shows "Cannot reach MySQL", start the MySQL80 service.
+
+### Where the D5 features are
+
+| Feature | Where to find it | What it does |
+|---|---|---|
+| 1. List page | **Customers** page (also **Orders**, **Menu**, **Employees**) | Reads the rows of `Customer` live from MySQL with their phone numbers and order totals. |
+| 2. Search / filter | Search box on **Customers** (name or phone) and **Orders** (customer name or order #, plus status buttons) | Runs a parameterized query: `WHERE CONCAT(first_name, ' ', last_name) LIKE %s`. |
+| 3. Report | **Reports** page, for example **Q2** (join + GROUP BY) or **Q8** (window function) | Runs the D4 queries from `db/queries.sql` and shows the result as a table. **Show SQL** displays the query that ran. |
+| 4. Insert form | **New order** page | Inserts into `Orders` (foreign keys to `Customer` and `Employee`) and `OrderItem` (foreign keys to `Orders` and `Product`) in one transaction. Type a customer ID that does not exist, such as `999`, add an item, and click **Place order**: MySQL's foreign key error (`1452 ... a foreign key constraint fails`) is shown on the page and nothing is saved. |
+
+All SQL is in `app/app.py`. Each statement is a fixed string, and user input is always passed separately as `%s` parameters. No ORM is used; `app/db.py` is a small helper that opens connections and runs those statements.
+
+The app writes to the real database: placing, editing, or deleting orders, customers, and products changes `coffee_shop`. To start over, repeat step 2.
 
 ## Important notes
 
